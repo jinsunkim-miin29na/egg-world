@@ -24,6 +24,12 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
+    /* 유튜브 API가 동적으로 생성하는 iframe 자체의 터치/클릭을 강제 차단 */
+    #ytPlayerContainer,
+    #ytPlayerContainer iframe {
+      pointer-events: none !important;
+      touch-action: none !important;
+    }
     /* 커스텀 재생 슬라이더 스타일 */
     input[type="range"] {
       -webkit-appearance: none;
@@ -105,7 +111,7 @@
     <div id="mainGrid" class="grid grid-cols-3 gap-2.5 sm:gap-3.5"></div>
   </main>
 
-  <!-- 단편 재생 모달 (유튜브 외부 앱/웹 이동 원천 차단 보호막 + 전용 컨트롤 바) -->
+  <!-- 단편 재생 모달 (유튜브 외부 앱/웹 이동 차단 보호막 + 전용 컨트롤 바) -->
   <div id="playerModal" class="fixed inset-0 z-50 hidden bg-black/95 flex flex-col justify-center items-center p-2 sm:p-4">
     <div class="w-full max-w-4xl bg-[#0f291e] rounded-2xl overflow-hidden border border-emerald-700 shadow-2xl">
       <!-- 모달 상단바 -->
@@ -124,30 +130,29 @@
         </div>
       </div>
 
-      <!-- 16:9 유튜브 플레이어 + 투명 터치 보호막 (유튜브 앱/웹 이탈 방지) -->
+      <!-- 16:9 유튜브 플레이어 + 투명 터치 보호막 -->
       <div class="relative w-full aspect-video bg-black overflow-hidden">
-        <!-- iframe 자체의 클릭 이벤트를 차단하여 로고/제목/추천영상/YouTube Kids 팝업 클릭 시 외부 이탈 방지 -->
         <div id="ytPlayerContainer" class="w-full h-full pointer-events-none"></div>
 
-        <!-- 전체 화면 터치 보호막: 터치하면 오직 재생/일시정지만 동작 -->
-        <div id="ytTouchShield" onclick="togglePlayPause()"
-             class="absolute inset-0 z-20 cursor-pointer flex items-center justify-center bg-transparent">
-          <div id="centerPauseOverlay" class="hidden bg-black/75 border-2 border-lime-400 text-lime-300 px-5 py-3 rounded-2xl font-jua text-lg sm:text-xl shadow-xl">
+        <!-- 전체 화면 터치 보호막: 모바일/태블릿 터치 시 로고/동영상 더보기 클릭을 가로채고 재생/일시정지만 실행 -->
+        <div id="ytTouchShield"
+             onclick="togglePlayPause()"
+             oncontextmenu="return false;"
+             class="absolute inset-0 z-30 cursor-pointer flex items-center justify-center bg-transparent">
+          <div id="centerPauseOverlay" class="hidden bg-black/80 border-2 border-lime-400 text-lime-300 px-5 py-3 rounded-2xl font-jua text-lg sm:text-xl shadow-xl pointer-events-none">
             ⏸ 일시정지됨 (화면 터치 시 다시 재생)
           </div>
         </div>
       </div>
 
-      <!-- 아이 전용 커스텀 컨트롤 바 (유튜브 기본 하단 바 대체) -->
+      <!-- 아이 전용 커스텀 컨트롤 바 -->
       <div class="px-3 py-2.5 bg-[#123325] border-t border-emerald-800/80 space-y-2">
-        <!-- 재생 시간 탐색 슬라이더 -->
         <div class="flex items-center gap-2 text-xs font-bold text-emerald-200">
           <span id="currentTimeLabel" class="w-11 text-right font-mono">00:00</span>
           <input id="seekSlider" type="range" min="0" max="100" value="0" oninput="onSeekInput(this.value)" class="flex-1" />
           <span id="durationTimeLabel" class="w-11 font-mono">00:00</span>
         </div>
 
-        <!-- 큼직한 조작 버튼 -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
             <button onclick="skipSeconds(-10)" class="bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl">
@@ -174,7 +179,7 @@
 
       <!-- 하단 안내 -->
       <div class="px-3 py-1.5 bg-[#0b1f17] flex items-center justify-between text-[11px] text-emerald-400">
-        <span id="resumeStatusText">🔒 유튜브 앱/웹 이동 차단 적용됨 · 보다가 닫아도 멈춘 시간부터 이어집니다.</span>
+        <span id="resumeStatusText">🔒 유튜브 로고·외부 이동 보호막 적용됨 · 보다가 닫아도 멈춘 시간부터 이어집니다.</span>
       </div>
     </div>
   </div>
@@ -203,7 +208,6 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    // 에그박사(@eggbugs) 유튜브 채널 재생목록 구조 (최신순 배치)
     const INITIAL_PLAYLISTS = [
       {
         id: 'australia',
@@ -315,440 +319,4 @@
         icon: '🦀',
         description: '서해 갯벌 해루질부터 맑은 산골 계곡 민물가재, 수서곤충, 바닷가 조수웅덩이 탐험',
         videos: [
-          { id: 'kJQP7kiw5Fk', title: '서해안 갯벌 대탐험! 구멍 속 숨어있는 칠게·바지락·쏙 잡기' },
-          { id: 'JGwWNGJdvx8', title: '계곡 바위 밑 탐사! 민물가재·옆새우·물방개·다슬기 채집 대작전' },
-          { id: '09R8_2nJtjg', title: '바다 바위 틈 해루질! 꽃게·소라게·문어·불가사리 직접 만나기' },
-          { id: 'XqZsoesa55w', title: '민물고기 어항 만들기! 피라미·버들치·미꾸라지 생태 관찰' },
-          { id: '75p-N9YKqNo', title: '왕우렁이와 논우렁이 비교! 논물 속 수생생물 채집기' },
-          { id: 'e_04ZrNroTo', title: '소라게 이사시키기! 알록달록 예쁜 소라 껍데기 골라주기' },
-          { id: 'oeb1U67_9d8', title: '장구애비·게아재비·물자라! 물속에서 숨 쉬는 신기한 수서곤충' },
-          { id: 'U9BwWKXjVaI', title: '조수웅덩이 속 작은 바다! 망둑어·보리새우·말미잘 관찰하기' }
-        ]
-      }
-    ];
-
-    const STORAGE_PLAYLISTS_KEY = 'egg_world_playlists_v5';
-    const STORAGE_PROGRESS_KEY = 'egg_world_watch_progress_v5';
-    const STORAGE_FAV_KEY = 'egg_world_favorites_v5';
-    const STORAGE_LAST_KEY = 'egg_world_last_watched_v5';
-
-    let playlists = JSON.parse(localStorage.getItem(STORAGE_PLAYLISTS_KEY) || 'null') || INITIAL_PLAYLISTS;
-    let watchProgress = JSON.parse(localStorage.getItem(STORAGE_PROGRESS_KEY) || '{}');
-    let favorites = JSON.parse(localStorage.getItem(STORAGE_FAV_KEY) || '[]');
-
-    let viewMode = 'playlists'; // 'playlists' | 'playlist_detail' | 'resume' | 'fav'
-    let activePlaylistId = null;
-    let isNewestFirst = true;
-    let gridCols = 3;
-
-    let ytPlayer = null;
-    let currentVideo = null;
-    let progressTimer = null;
-    let isSeeking = false;
-
-    function formatTime(sec) {
-      sec = Math.max(0, Math.floor(sec || 0));
-      return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
-    }
-
-    function getAllVideosMap() {
-      const map = new Map();
-      playlists.forEach(pl => {
-        pl.videos.forEach(v => {
-          if (!map.has(v.id)) {
-            map.set(v.id, { ...v, playlistTitle: pl.title, playlistIcon: pl.icon });
-          }
-        });
-      });
-      return map;
-    }
-
-    function renderQuickTabs() {
-      const resumeCount = Object.keys(watchProgress).filter(id => watchProgress[id]?.time > 5).length;
-      const favCount = favorites.length;
-      const tabs = [
-        { id: 'playlists', label: `📂 전체 재생목록 (${playlists.length})`, active: viewMode === 'playlists' },
-        ...playlists.map(pl => ({
-          id: `pl:${pl.id}`,
-          label: `${pl.title} (${pl.videos.length})`,
-          active: viewMode === 'playlist_detail' && activePlaylistId === pl.id
-        })),
-        { id: 'resume', label: `⏱️ 이어보기 (${resumeCount})`, active: viewMode === 'resume' },
-        { id: 'fav', label: `⭐ 찜한 영상 (${favCount})`, active: viewMode === 'fav' }
-      ];
-
-      document.getElementById('quickFilterTabs').innerHTML = tabs.map(t => `
-        <button onclick="handleQuickTab('${t.id}')"
-          class="px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm whitespace-nowrap transition ${
-            t.active
-              ? 'bg-lime-400 text-emerald-950 shadow-md scale-[1.02]'
-              : 'bg-emerald-900/80 text-emerald-100 hover:bg-emerald-800'
-          }">
-          ${t.label}
-        </button>
-      `).join('');
-    }
-
-    function handleQuickTab(tabId) {
-      if (tabId === 'playlists') showAllPlaylists();
-      else if (tabId === 'resume') showSpecialList('resume');
-      else if (tabId === 'fav') showSpecialList('fav');
-      else if (tabId.startsWith('pl:')) openPlaylist(tabId.replace('pl:', ''));
-    }
-
-    function showAllPlaylists() {
-      viewMode = 'playlists';
-      activePlaylistId = null;
-      document.getElementById('headerTitle').textContent = '에그박사 재생목록';
-      document.getElementById('backToPlaylistsBtn').classList.add('hidden');
-      document.getElementById('sortOrderBtn').classList.add('hidden');
-      document.getElementById('playlistDescBar').classList.add('hidden');
-      renderQuickTabs();
-      renderMainGrid();
-    }
-
-    function openPlaylist(playlistId) {
-      const pl = playlists.find(p => p.id === playlistId);
-      if (!pl) return;
-      viewMode = 'playlist_detail';
-      activePlaylistId = playlistId;
-      document.getElementById('headerTitle').textContent = pl.title;
-      document.getElementById('backToPlaylistsBtn').classList.remove('hidden');
-      document.getElementById('sortOrderBtn').classList.remove('hidden');
-      document.getElementById('sortOrderBtn').textContent = isNewestFirst ? '최신순 ↓' : '1화부터 ↑';
-
-      const descBar = document.getElementById('playlistDescBar');
-      descBar.classList.remove('hidden');
-      document.getElementById('playlistDescText').textContent = pl.description || '';
-      document.getElementById('playlistCountBadge').textContent = `동영상 ${pl.videos.length}개`;
-
-      renderQuickTabs();
-      renderMainGrid();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    function showSpecialList(mode) {
-      viewMode = mode;
-      activePlaylistId = null;
-      document.getElementById('headerTitle').textContent = mode === 'resume' ? '⏱️ 보던 영상 이어보기' : '⭐ 내가 찜한 영상';
-      document.getElementById('backToPlaylistsBtn').classList.remove('hidden');
-      document.getElementById('sortOrderBtn').classList.add('hidden');
-      document.getElementById('playlistDescBar').classList.add('hidden');
-      renderQuickTabs();
-      renderMainGrid();
-    }
-
-    function toggleSortOrder() {
-      isNewestFirst = !isNewestFirst;
-      document.getElementById('sortOrderBtn').textContent = isNewestFirst ? '최신순 ↓' : '1화부터 ↑';
-      renderMainGrid();
-    }
-
-    function renderMainGrid() {
-      const grid = document.getElementById('mainGrid');
-
-      if (viewMode === 'playlists') {
-        grid.innerHTML = playlists.map(pl => {
-          const coverId = pl.videos[0]?.id || '2Vv-BfVoq4g';
-          const count = pl.videos.length;
-          return `
-            <div onclick="openPlaylist('${pl.id}')" class="card-zoom cursor-pointer group flex flex-col">
-              <div class="mx-3 h-1.5 bg-emerald-700/60 rounded-t-lg"></div>
-              <div class="mx-1.5 h-1.5 bg-emerald-600/80 rounded-t-lg"></div>
-              <div class="bg-[#113023] rounded-xl overflow-hidden border border-emerald-700/90 group-hover:border-lime-400 transition shadow-lg flex-1 flex flex-col">
-                <div class="relative aspect-video bg-black overflow-hidden">
-                  <img src="https://img.youtube.com/vi/${coverId}/hqdefault.jpg"
-                       alt="${pl.title}"
-                       loading="lazy"
-                       class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-                  <div class="absolute bottom-1.5 right-1.5 bg-black/85 backdrop-blur px-2 py-0.5 rounded-md flex items-center gap-1 text-[11px] sm:text-xs font-extrabold text-white border border-white/15">
-                    <span>☰</span>
-                    <span>동영상 ${count}개</span>
-                  </div>
-                </div>
-                <div class="p-2.5 flex-1 flex flex-col justify-between">
-                  <h2 class="text-xs sm:text-base font-extrabold text-white group-hover:text-lime-300 transition line-clamp-1">
-                    ${pl.title}
-                  </h2>
-                  <p class="text-[11px] text-emerald-300/80 mt-0.5 line-clamp-1">
-                    재생목록 전체 보기 · 동영상 ${count}개
-                  </p>
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-        return;
-      }
-
-      let videos = [];
-      let badgeText = '🪲 에그박사';
-
-      if (viewMode === 'playlist_detail') {
-        const pl = playlists.find(p => p.id === activePlaylistId);
-        if (pl) {
-          badgeText = pl.title;
-          videos = isNewestFirst ? [...pl.videos] : [...pl.videos].reverse();
-        }
-      } else if (viewMode === 'resume') {
-        const allMap = getAllVideosMap();
-        videos = Array.from(allMap.values()).filter(v => (watchProgress[v.id]?.time || 0) > 5);
-      } else if (viewMode === 'fav') {
-        const allMap = getAllVideosMap();
-        videos = Array.from(allMap.values()).filter(v => favorites.includes(v.id));
-      }
-
-      if (videos.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full py-16 text-center text-emerald-300/80 text-sm">
-            표시할 동영상이 없습니다.
-          </div>
-        `;
-        return;
-      }
-
-      grid.innerHTML = videos.map((video, idx) => {
-        const prog = watchProgress[video.id];
-        const savedSec = prog ? Math.floor(prog.time || 0) : 0;
-        const duration = prog?.duration || 600;
-        const percent = savedSec > 5 ? Math.min(95, Math.round((savedSec / duration) * 100)) : 0;
-        const isFav = favorites.includes(video.id);
-        const label = video.playlistTitle || badgeText;
-
-        return `
-          <div onclick="openPlayer('${video.id}', '${label.replace(/'/g, "\\'")}')"
-            class="card-zoom cursor-pointer group bg-[#113023] rounded-xl overflow-hidden border border-emerald-800/90 hover:border-lime-400 transition shadow-md flex flex-col">
-            <div class="relative aspect-video bg-black overflow-hidden">
-              <img src="https://img.youtube.com/vi/${video.id}/hqdefault.jpg"
-                   alt="${video.title}"
-                   loading="lazy"
-                   class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
-              <span class="absolute top-1.5 left-1.5 bg-black/75 backdrop-blur px-1.5 py-0.5 rounded text-[10px] sm:text-xs font-bold text-lime-300">
-                ${idx + 1} · ${label}
-              </span>
-              ${isFav ? `<span class="absolute top-1.5 right-1.5 text-xs bg-black/70 px-1.5 py-0.5 rounded">⭐</span>` : ''}
-              ${savedSec > 5 ? `
-                <span class="absolute bottom-2 right-1.5 bg-lime-400 text-emerald-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded shadow">
-                  ⏱️ ${formatTime(savedSec)} 이어보기
-                </span>
-                <div class="absolute bottom-0 left-0 right-0 h-1 bg-emerald-950">
-                  <div class="h-full bg-lime-400" style="width:${percent}%"></div>
-                </div>
-              ` : ''}
-            </div>
-            <div class="p-2 flex-1 flex flex-col justify-between">
-              <h3 class="text-xs sm:text-sm font-bold text-emerald-50 line-clamp-2 leading-snug">${video.title}</h3>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function cycleGridCols() {
-      const grid = document.getElementById('mainGrid');
-      const btn = document.getElementById('gridToggleBtn');
-      grid.classList.remove('grid-cols-2', 'grid-cols-3', 'grid-cols-4');
-      gridCols = gridCols === 3 ? 4 : gridCols === 4 ? 2 : 3;
-      grid.classList.add(`grid-cols-${gridCols}`);
-      btn.textContent = `${gridCols}열`;
-    }
-
-    // 단편 재생 + 외부 이탈 방지 + 커스텀 컨트롤 바 연동
-    function openPlayer(videoId, badgeLabel = '🪲 에그박사', forceStartZero = false) {
-      const allMap = getAllVideosMap();
-      currentVideo = allMap.get(videoId) || { id: videoId, title: '에그박사 영상', playlistTitle: badgeLabel };
-
-      document.getElementById('modalTitle').textContent = currentVideo.title;
-      document.getElementById('modalBadge').textContent = badgeLabel;
-      document.getElementById('playerModal').classList.remove('hidden');
-      document.getElementById('centerPauseOverlay').classList.add('hidden');
-      document.getElementById('playPauseBtn').textContent = '⏸ 일시정지';
-      updateFavBtnUI();
-
-      const savedSec = forceStartZero ? 0 : Math.floor(watchProgress[videoId]?.time || 0);
-      document.getElementById('resumeStatusText').textContent =
-        savedSec > 5
-          ? `🔒 유튜브 앱 이동 차단됨 · 이전에 보던 ${formatTime(savedSec)}부터 바로 이어서 재생합니다.`
-          : `🔒 유튜브 앱/웹 이동 차단 적용됨 · 보다가 닫아도 멈춘 시간부터 이어집니다.`;
-
-      if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
-        ytPlayer.loadVideoById({ videoId: videoId, startSeconds: savedSec });
-      } else if (window.YT && window.YT.Player) {
-        ytPlayer = new YT.Player('ytPlayerContainer', {
-          videoId: videoId,
-          playerVars: {
-            autoplay: 1,
-            controls: 0,        // 유튜브 기본 컨트롤(로고/공유/유튜브에서 보기 링크) 숨김
-            disablekb: 1,       // 키보드 단축키 외부 동작 차단
-            fs: 0,              // 유튜브 자체 전체화면 버튼 숨김
-            iv_load_policy: 3,  // 영상 내 카드/주석 팝업 차단
-            modestbranding: 1,
-            rel: 0,             // 타 채널 관련 동영상 차단
-            playsinline: 1,
-            start: savedSec
-          },
-          events: {
-            onStateChange: onPlayerStateChange
-          }
-        });
-      }
-    }
-
-    function onPlayerStateChange(event) {
-      if (event.data === YT.PlayerState.PLAYING) {
-        document.getElementById('centerPauseOverlay').classList.add('hidden');
-        document.getElementById('playPauseBtn').textContent = '⏸ 일시정지';
-        startProgressLoop();
-      } else if (event.data === YT.PlayerState.PAUSED) {
-        document.getElementById('centerPauseOverlay').classList.remove('hidden');
-        document.getElementById('playPauseBtn').textContent = '▶ 계속재생';
-        saveCurrentTimestamp();
-        stopProgressLoop();
-      } else if (event.data === YT.PlayerState.ENDED) {
-        // 영상이 끝나면 유튜브 종료 추천 화면이 보이기 전에 모달을 자동 닫음
-        stopProgressLoop();
-        if (currentVideo) {
-          delete watchProgress[currentVideo.id];
-          localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(watchProgress));
-        }
-        closePlayerModal();
-      }
-    }
-
-    function togglePlayPause() {
-      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
-      const state = ytPlayer.getPlayerState();
-      if (state === YT.PlayerState.PLAYING) {
-        ytPlayer.pauseVideo();
-      } else {
-        ytPlayer.playVideo();
-      }
-    }
-
-    function skipSeconds(delta) {
-      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
-      const dur = ytPlayer.getDuration() || 0;
-      const next = Math.max(0, Math.min(dur, ytPlayer.getCurrentTime() + delta));
-      ytPlayer.seekTo(next, true);
-      updatePlayerUI();
-    }
-
-    function onSeekInput(percent) {
-      if (!ytPlayer || typeof ytPlayer.getDuration !== 'function') return;
-      isSeeking = true;
-      const dur = ytPlayer.getDuration() || 0;
-      const targetSec = (Number(percent) / 100) * dur;
-      document.getElementById('currentTimeLabel').textContent = formatTime(targetSec);
-      ytPlayer.seekTo(targetSec, true);
-      setTimeout(() => { isSeeking = false; }, 300);
-    }
-
-    function toggleMute() {
-      if (!ytPlayer || typeof ytPlayer.isMuted !== 'function') return;
-      const btn = document.getElementById('muteBtn');
-      if (ytPlayer.isMuted()) {
-        ytPlayer.unMute();
-        btn.textContent = '🔊 소리';
-      } else {
-        ytPlayer.mute();
-        btn.textContent = '🔇 음소거';
-      }
-    }
-
-    function startProgressLoop() {
-      stopProgressLoop();
-      progressTimer = setInterval(() => {
-        updatePlayerUI();
-        saveCurrentTimestamp();
-      }, 1000);
-    }
-
-    function stopProgressLoop() {
-      if (progressTimer) {
-        clearInterval(progressTimer);
-        progressTimer = null;
-      }
-    }
-
-    function updatePlayerUI() {
-      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function' || isSeeking) return;
-      const cur = ytPlayer.getCurrentTime() || 0;
-      const dur = ytPlayer.getDuration() || 0;
-      document.getElementById('currentTimeLabel').textContent = formatTime(cur);
-      document.getElementById('durationTimeLabel').textContent = formatTime(dur);
-      if (dur > 0) {
-        document.getElementById('seekSlider').value = Math.min(100, (cur / dur) * 100);
-      }
-    }
-
-    function saveCurrentTimestamp() {
-      if (!ytPlayer || !currentVideo || typeof ytPlayer.getCurrentTime !== 'function') return;
-      const cur = ytPlayer.getCurrentTime();
-      const dur = ytPlayer.getDuration() || 600;
-      if (cur > 3) {
-        watchProgress[currentVideo.id] = { time: cur, duration: dur, updatedAt: Date.now() };
-        localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(watchProgress));
-        localStorage.setItem(STORAGE_LAST_KEY, JSON.stringify({
-          id: currentVideo.id,
-          title: currentVideo.title,
-          badge: currentVideo.playlistTitle || '🪲 에그박사',
-          time: cur
-        }));
-        updateLastWatchedBanner();
-      }
-    }
-
-    function restartCurrentVideo() {
-      if (!currentVideo) return;
-      delete watchProgress[currentVideo.id];
-      localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(watchProgress));
-      openPlayer(currentVideo.id, currentVideo.playlistTitle || '🪲 에그박사', true);
-    }
-
-    function closePlayerModal() {
-      saveCurrentTimestamp();
-      stopProgressLoop();
-      if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
-        ytPlayer.pauseVideo();
-      }
-      document.getElementById('playerModal').classList.add('hidden');
-      renderQuickTabs();
-      renderMainGrid();
-    }
-
-    function updateLastWatchedBanner() {
-      const last = JSON.parse(localStorage.getItem(STORAGE_LAST_KEY) || 'null');
-      const banner = document.getElementById('lastWatchedBanner');
-      if (!last || !last.id) {
-        banner.classList.add('hidden');
-        return;
-      }
-      banner.classList.remove('hidden');
-      document.getElementById('lastWatchedThumb').src = `https://img.youtube.com/vi/${last.id}/hqdefault.jpg`;
-      document.getElementById('lastWatchedTitle').textContent = last.title;
-      document.getElementById('lastWatchedTime').textContent = formatTime(last.time);
-    }
-
-    function resumeLastWatched() {
-      const last = JSON.parse(localStorage.getItem(STORAGE_LAST_KEY) || 'null');
-      if (last && last.id) openPlayer(last.id, last.badge || '🪲 에그박사');
-    }
-
-    function toggleFavoriteCurrent() {
-      if (!currentVideo) return;
-      const idx = favorites.indexOf(currentVideo.id);
-      if (idx >= 0) favorites.splice(idx, 1);
-      else favorites.push(currentVideo.id);
-      localStorage.setItem(STORAGE_FAV_KEY, JSON.stringify(favorites));
-      updateFavBtnUI();
-      renderQuickTabs();
-      renderMainGrid();
-    }
-
-    function updateFavBtnUI() {
-      const btn = document.getElementById('modalFavBtn');
-      const isFav = currentVideo && favorites.includes(currentVideo.id);
-      btn.textContent = isFav ? '⭐ 찜 완료' : '☆ 찜하기';
-      btn.className = isFav
-        ? 'bg-emerald-900 border border-lime-400 text-xs sm:text-sm font-bold text-lime-400 px-3 py-2 rounded-xl'
-        : 'bg-emerald-900 border border-emerald-700 text-xs sm:text-sm font-bold text-emerald-200 px-3
+          { id: 'kJQP7kiw5Fk', title: '서해안 갯벌 대탐험! 구멍 속 숨어
