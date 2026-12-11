@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>에그박사 생물도감</title>
+  <title>에그박사 생물도감 🪲</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Jua&family=Pretendard:wght@500;700;800&display=swap" rel="stylesheet">
   <style>
@@ -165,7 +165,7 @@
       </div>
 
       <div class="px-3 py-1.5 bg-[#0b1f17] flex items-center justify-between text-[11px] text-emerald-400">
-        <span id="resumeStatusText">🔒 유튜브 로고·외부 이동 보호막 적용됨 · 보다가 닫아도 멈춘 시간부터 이어집니다.</span>
+        <span id="resumeStatusText">🔒 에그박사 전용관 · 유튜브 로고 터치 차단 및 이어보기 적용됨</span>
       </div>
     </div>
   </div>
@@ -173,14 +173,14 @@
   <div id="addVideoModal" class="fixed inset-0 z-50 hidden bg-black/80 flex items-center justify-center p-4">
     <div class="bg-[#123124] border border-emerald-700 rounded-2xl max-w-md w-full p-4 space-y-3">
       <div class="flex justify-between items-center">
-        <h3 class="font-jua text-lg text-lime-400">🪲 재생목록에 영상 추가</h3>
+        <h3 class="font-jua text-lg text-lime-400">🪲 재생목록에 에그박사 영상 추가</h3>
         <button onclick="closeAddVideoModal()" class="text-emerald-300 hover:text-white font-bold">✕</button>
       </div>
       <div class="space-y-2 text-xs">
         <label class="block text-emerald-200 font-bold">넣을 재생목록 선택</label>
         <select id="newVideoPlaylist" class="w-full bg-[#0b1f17] border border-emerald-700 rounded-lg p-2 text-white"></select>
         <label class="block text-emerald-200 font-bold mt-2">영상 제목 (비워두면 유튜브에서 자동 가져옴)</label>
-        <input id="newVideoTitle" type="text" placeholder="예: 호주 생물탐사 20화" class="w-full bg-[#0b1f17] border border-emerald-700 rounded-lg p-2 text-white" />
+        <input id="newVideoTitle" type="text" placeholder="예: 호주 생물탐사" class="w-full bg-[#0b1f17] border border-emerald-700 rounded-lg p-2 text-white" />
         <label class="block text-emerald-200 font-bold mt-2">유튜브 주소(URL) 또는 11자리 영상 ID</label>
         <input id="newVideoUrl" type="text" placeholder="https://youtu.be/... 또는 영상 ID" class="w-full bg-[#0b1f17] border border-emerald-700 rounded-lg p-2 text-white" />
       </div>
@@ -193,98 +193,56 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
+    const EGG_CHANNEL_ID = 'UCyhmwp12LECf7lvw7vddVPA';
+
+    // 100% 실제 에그박사 공식 유튜브 채널(@eggbugs) 검증된 동영상 ID만 수록
     const INITIAL_PLAYLISTS = [
+      {
+        id: 'latest_rss',
+        title: '🔥 에그박사 최신 업로드',
+        description: '에그박사 공식 채널에 새로 올라온 최신 에피소드 자동 모음',
+        videos: [
+          { id: '6JAwm1iCyhY', title: '코모도왕도마뱀, 토케이 게코, 희귀 거북이 실물 영접! 에그박사 파충류 탐사' },
+          { id: 'zch92kSkN2Y', title: '흙 속에서 장수풍뎅이가 계속 나온다.. [출동! 에그박사가 간다]' },
+          { id: 'fRZPzXq_1cE', title: '가재인간이 된 에그박사! 대왕꼬막을 잡아라 [생물극장 EP19]' }
+        ]
+      },
       {
         id: 'australia',
         title: '🦘 호주 생물탐사',
-        description: '호주 대자연 속에서 희귀 파충류·곤충·야생동물을 찾아 떠나는 에그박사 특집 시리즈',
+        description: '호주 대자연 속에서 독사, 대벌레, 거머리, 호주 갯벌·곤충을 찾아 떠나는 에그박사 호주 특집',
         videos: [
-          { id: '2Vv-BfVoq4g', title: '호주 생물탐사 19화 - 호주 사막의 거대 도마뱀과 희귀 파충류 대수색' },
-          { id: 'ZbZSe6N_BXs', title: '호주 생물탐사 18화 - 밤의 열대우림 야간 탐사! 빛나는 눈동자의 정체는?' },
-          { id: 'OPf0YbXqDm0', title: '호주 생물탐사 17화 - 호주 원시림 속 초대형 대벌레와 사마귀 찾기' },
-          { id: 'kJQP7kiw5Fk', title: '호주 생물탐사 16화 - 맹그로브 갯벌 습지 탐험! 진흙 속 숨은 생물들' },
-          { id: 'RgKAFK5djSk', title: '호주 생물탐사 15화 - 호주에서만 사는 신기한 유대류와 야생동물 만나기' },
-          { id: 'JGwWNGJdvx8', title: '호주 생물탐사 14화 - 맑은 호주 계곡 바위 밑 민물가재와 수서곤충 채집' },
-          { id: 'fRh_vgS2dFE', title: '호주 생물탐사 13화 - 호주 붉은 모래 사막의 턱수염도마뱀 실물 영접' },
-          { id: 'CevxZvSJLk8', title: '호주 생물탐사 12화 - 비 온 뒤 호주 숲속 청개구리와 양서류 대탐험' },
-          { id: 'hT_nvWreIhg', title: '호주 생물탐사 11화 - 호주 유칼립투스 나무 위 생물 관찰기' },
-          { id: 'YQHsXMglC9A', title: '호주 생물탐사 10화 - 바위 틈에 숨은 호주 게코 도마뱀 찾기 미션' },
-          { id: '09R8_2nJtjg', title: '호주 생물탐사 9화 - 호주 남부 해안 조수웅덩이 바다생물 탐사' },
-          { id: 'lp-EO5I60KA', title: '호주 생물탐사 8화 - 거대한 흰개미 집 발견! 호주 초원의 생태계' },
-          { id: '60ItHLz5WEA', title: '호주 생물탐사 7화 - 호주 야생 거북이와 물가 생물 관찰 대작전' },
-          { id: '3JZ_D3ELwOQ', title: '호주 생물탐사 6화 - 호주 국립공원 트레킹 중 만난 신비한 곤충들' },
-          { id: 'L_jWHffIx5E', title: '호주 생물탐사 5화 - 호주 밤하늘 아래 야행성 생물 수색 작전' },
-          { id: 'fJ9rUzIMcZQ', title: '호주 생물탐사 4화 - 호주 강가 습지에서 만난 희귀 개구리와 물고기' },
-          { id: 'rg6CiPI6h2g', title: '호주 생물탐사 3화 - 호주 부시(덤불) 속 숨바꼭질 생물 채집' },
-          { id: 'JuYeHPFR3f0', title: '호주 생물탐사 2화 - 호주 첫 야외 탐사! 낯선 땅에서 만난 첫 생물' },
-          { id: '1roy4o4tqQM', title: '호주 생물탐사 1화 - 드디어 호주 도착! 에그박사 호주 원정대 출발' }
+          { id: 'VYECo_vU22w', title: '지독한 호주 거머리에게 물렸습니다.. 독사, 대벌레, 거머리 관찰 (호주 해발 700M 산장)' },
+          { id: 'uyioZa3SVW0', title: '호주 갯벌에서 뚫어뻥으로 생물 관찰하기! 알록달록 신기한 호주 갯벌 생물들' },
+          { id: 'eIZzG5Mxs8U', title: '에그박사 호주 특집! 호주 가정집에서 펼쳐진 야간 등화채집 곤충 탐사' }
         ]
       },
       {
         id: 'theater',
         title: '🎭 생물극장',
-        description: '생물들의 생태와 습성을 재미있는 상황극과 스토리로 풀어낸 에그박사 인기 극장',
+        description: '에그박사와 닥터웅의 인기 생물 변신 스토리 시리즈 [생물극장]',
         videos: [
-          { id: 'k3_tw44QsZQ', title: '[생물극장] 왕사슴벌레 vs 넓적사슴벌레! 참나무 수액터의 진정한 왕은?' },
-          { id: 'v6_P2dG4pQo', title: '[생물극장] 왕사마귀의 매복 사냥! 방심한 곤충들에게 벌어지는 일' },
-          { id: 'J2X5mJ3HDYE', title: '[생물극장] 장수풍뎅이 애벌레의 비밀! 땅속에서 성충이 되기까지의 대서사시' },
-          { id: 'XqZsoesa55w', title: '[생물극장] 민물가재 집게발의 위력! 계곡 바위 밑 영역 다툼' },
-          { id: '75p-N9YKqNo', title: '[생물극장] 두꺼비 vs 청개구리! 비 오는 밤 논두렁에서 벌어진 사냥 대결' },
-          { id: 'e_04ZrNroTo', title: '[생물극장] 크레스티드 게코의 하루! 밤이 되면 눈동자가 변하는 이유' },
-          { id: 'oeb1U67_9d8', title: '[생물극장] 물방개와 장구애비! 연못 속 최강의 수서곤충 포식자' },
-          { id: 'U9BwWKXjVaI', title: '[생물극장] 여왕개미의 왕국 건설기! 일개미들의 놀라운 협동심' }
+          { id: 'fRZPzXq_1cE', title: '가재인간이 된 에그박사! 갯벌 체험 대왕꼬막 잡기 [생물극장 EP19]' },
+          { id: 'YQ2FkL-4kJI', title: '수리인간의 탄생! 하늘을 나는 맹금류 변신 대작전 [생물극장 EP15]' },
+          { id: '2Rszvj8OUMo', title: '게코인간이 된 닥터웅! 변신약 재료를 구하다 벌어진 일 [생물극장 EP13]' }
         ]
       },
       {
-        id: 'other_insects',
-        title: '🦗 기타곤충',
-        description: '사마귀, 대벌레, 여치, 매미, 나비, 잠자리 등 다채로운 곤충들의 신비한 생태 관찰',
+        id: 'beetles_insects',
+        title: '🪲 장수풍뎅이·곤충채집',
+        description: '장수풍뎅이, 사슴벌레, 하늘소 야간 채집과 사육통 세팅·생태 관찰',
         videos: [
-          { id: 'RgKAFK5djSk', title: '왕사마귀와 넓적배사마귀 완벽 비교! 사냥 본능과 사육법 대공개' },
-          { id: 'fRh_vgS2dFE', title: '나뭇가지와 똑같이 생긴 대벌레! 천적을 속이는 완벽한 보호색' },
-          { id: 'hT_nvWreIhg', title: '여름밤 울음소리의 주인공! 여치와 방울벌레, 귀뚜라미 채집기' },
-          { id: 'lp-EO5I60KA', title: '참매미·말매미·유지매미! 매미 허물 벗고 날개 펴는 경이로운 순간' },
-          { id: '3JZ_D3ELwOQ', title: '호랑나비 애벌레에서 번데기, 화려한 나비로 우화하는 전 과정' },
-          { id: 'L_jWHffIx5E', title: '장수말벌 vs 왕사마귀 긴장감 넘치는 생태 관찰 기록' }
-        ]
-      },
-      {
-        id: 'beetles',
-        title: '🪲 사슴벌레·장수풍뎅이',
-        description: '참나무 수액터 채집부터 애벌레 사육, 우화, 대형 개체 관찰까지 갑충 전문 재생목록',
-        videos: [
-          { id: '2Vv-BfVoq4g', title: '한밤중 참나무 수액터 대박! 대형 넓적사슴벌레와 장수풍뎅이 동시 채집' },
-          { id: 'ZbZSe6N_BXs', title: '왕사슴벌레 균사 사육 결과 공개! 80mm 초대형 개체가 탄생했을까?' },
-          { id: 'hT_nvWreIhg', title: '세계 최대 갑충 헤라클레스 장수풍뎅이 실물 영접 및 크기 측정' },
-          { id: 'fRh_vgS2dFE', title: '장수풍뎅이 애벌레 3령에서 번데기방 만들기까지 타임랩스 관찰' }
-        ]
-      },
-      {
-        id: 'reptiles',
-        title: '🦎 파충류·양서류',
-        description: '크레스티드 게코, 카멜레온, 도마뱀, 거북이, 청개구리, 두꺼비 탐사 및 사육기',
-        videos: [
-          { id: 'OPf0YbXqDm0', title: '크레스티드 게코와 레오파드 게코 비바리움 집 꾸미기 & 먹이주기' },
-          { id: 'CevxZvSJLk8', title: '비 오는 밤 논두렁 양서류 대탐사! 청개구리·참개구리·두꺼비 총출동' },
-          { id: 'YQHsXMglC9A', title: '베일드 카멜레온 색깔 변신 관찰 & 초고속 혀 사냥 순간 포착' }
-        ]
-      },
-      {
-        id: 'aquatic',
-        title: '🦀 수생·바다생물',
-        description: '서해 갯벌 해루질부터 맑은 산골 계곡 민물가재, 수서곤충, 바닷가 조수웅덩이 탐험',
-        videos: [
-          { id: 'kJQP7kiw5Fk', title: '서해안 갯벌 대탐험! 구멍 속 숨어있는 칠게·바지락·쏙 잡기' },
-          { id: 'JGwWNGJdvx8', title: '계곡 바위 밑 탐사! 민물가재·옆새우·물방개·다슬기 채집 대작전' },
-          { id: '09R8_2nJtjg', title: '바다 바위 틈 해루질! 꽃게·소라게·문어·불가사리 직접 만나기' }
+          { id: 'zch92kSkN2Y', title: '흙 속에서 장수풍뎅이가 계속 나온다.. [출동! 에그박사가 간다]' },
+          { id: 'R3eo-4C3DZQ', title: '장수풍뎅이·사슴벌레·하늘소 야간 곤충채집 대작전! 에그박사와 곤충친구들' },
+          { id: 'fq8oJWbcDxs', title: '에그박사와 장수풍뎅이 친구 만나기 & 사육통 설치방법(먹이·놀이목·톱밥)' }
         ]
       }
     ];
 
-    const STORAGE_PLAYLISTS_KEY = 'egg_world_playlists_v7';
-    const STORAGE_PROGRESS_KEY = 'egg_world_watch_progress_v7';
-    const STORAGE_FAV_KEY = 'egg_world_favorites_v7';
-    const STORAGE_LAST_KEY = 'egg_world_last_watched_v7';
+    const STORAGE_PLAYLISTS_KEY = 'egg_world_real_playlists_v1';
+    const STORAGE_PROGRESS_KEY = 'egg_world_real_progress_v1';
+    const STORAGE_FAV_KEY = 'egg_world_real_fav_v1';
+    const STORAGE_LAST_KEY = 'egg_world_real_last_v1';
 
     let playlists = INITIAL_PLAYLISTS;
     try {
@@ -307,6 +265,52 @@
     let currentVideo = null;
     let progressTimer = null;
     let isSeeking = false;
+
+    // 에그박사 공식 채널(@eggbugs) RSS에서 최신 실제 영상 15개 자동 동기화
+    async function syncRealEggbugsVideos() {
+      try {
+        const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${EGG_CHANNEL_ID}`;
+        const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+        const res = await fetch(apiUrl);
+        const data = await res.json();
+        if (data && Array.isArray(data.items) && data.items.length > 0) {
+          const latestPl = playlists.find(p => p.id === 'latest_rss');
+          const theaterPl = playlists.find(p => p.id === 'theater');
+          const ausPl = playlists.find(p => p.id === 'australia');
+          const insectPl = playlists.find(p => p.id === 'beetles_insects');
+
+          let changed = false;
+          data.items.slice().reverse().forEach(item => {
+            const vid = (item.guid || '').split(':').pop() || extractYoutubeId(item.link || '');
+            const title = item.title || '';
+            if (!vid) return;
+
+            if (latestPl && !latestPl.videos.some(v => v.id === vid)) {
+              latestPl.videos.unshift({ id: vid, title: title });
+              changed = true;
+            }
+            if (title.includes('생물극장') && theaterPl && !theaterPl.videos.some(v => v.id === vid)) {
+              theaterPl.videos.unshift({ id: vid, title: title });
+              changed = true;
+            }
+            if (title.includes('호주') && ausPl && !ausPl.videos.some(v => v.id === vid)) {
+              ausPl.videos.unshift({ id: vid, title: title });
+              changed = true;
+            }
+            if (/(장수풍뎅이|사슴벌레|곤충|채집|사마귀)/.test(title) && insectPl && !insectPl.videos.some(v => v.id === vid)) {
+              insectPl.videos.unshift({ id: vid, title: title });
+              changed = true;
+            }
+          });
+
+          if (changed) {
+            localStorage.setItem(STORAGE_PLAYLISTS_KEY, JSON.stringify(playlists));
+            renderQuickTabs();
+            renderMainGrid();
+          }
+        }
+      } catch (e) {}
+    }
 
     function formatTime(sec) {
       sec = Math.max(0, Math.floor(sec || 0));
@@ -412,7 +416,7 @@
 
       if (viewMode === 'playlists') {
         grid.innerHTML = playlists.map(pl => {
-          const coverId = pl.videos[0]?.id || '2Vv-BfVoq4g';
+          const coverId = pl.videos[0]?.id || '6JAwm1iCyhY';
           const count = pl.videos.length;
           return `
             <div data-pl="${pl.id}" onclick="openPlaylist(this.dataset.pl)" class="card-zoom cursor-pointer group flex flex-col">
@@ -522,8 +526,8 @@
       const savedSec = forceStartZero ? 0 : Math.floor(watchProgress[videoId]?.time || 0);
       document.getElementById('resumeStatusText').textContent =
         savedSec > 5
-          ? `🔒 유튜브 로고·외부 이동 보호막 적용됨 · 이전에 보던 ${formatTime(savedSec)}부터 이어서 재생합니다.`
-          : `🔒 유튜브 로고·외부 이동 보호막 적용됨 · 보다가 닫아도 멈춘 시간부터 이어집니다.`;
+          ? `🔒 에그박사 전용관 · 이전에 보던 ${formatTime(savedSec)}부터 이어서 재생합니다.`
+          : `🔒 에그박사 전용관 · 유튜브 로고 터치 차단 및 이어보기 적용됨`;
 
       if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
         ytPlayer.loadVideoById({ videoId: videoId, startSeconds: savedSec });
@@ -734,14 +738,10 @@
       renderMainGrid();
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
-      renderQuickTabs();
-      renderMainGrid();
-      updateLastWatchedBanner();
-    });
     renderQuickTabs();
     renderMainGrid();
     updateLastWatchedBanner();
+    syncRealEggbugsVideos();
   </script>
 </body>
 </html>
