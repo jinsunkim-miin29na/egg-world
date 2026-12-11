@@ -24,11 +24,6 @@
       -webkit-box-orient: vertical;
       overflow: hidden;
     }
-    #ytPlayerContainer,
-    #ytPlayerContainer iframe {
-      pointer-events: none !important;
-      touch-action: none !important;
-    }
     input[type="range"] {
       -webkit-appearance: none;
       appearance: none;
@@ -121,18 +116,20 @@
         </div>
       </div>
 
+      <!-- 16:9 유튜브 플레이어: 중앙 재생/일시정지 및 우측 하단 '광고 건너뛰기' 구역은 터치 허용 -->
       <div class="relative w-full aspect-video bg-black overflow-hidden">
-        <div id="ytPlayerContainer" class="w-full h-full pointer-events-none"></div>
-        <div id="ytTouchShield"
-             onclick="togglePlayPause()"
-             oncontextmenu="return false;"
-             class="absolute inset-0 z-30 cursor-pointer flex items-center justify-center bg-transparent">
-          <div id="centerPauseOverlay" class="hidden bg-black/80 border-2 border-lime-400 text-lime-300 px-5 py-3 rounded-2xl font-jua text-lg sm:text-xl shadow-xl pointer-events-none">
-            ⏸ 일시정지됨 (화면 터치 시 다시 재생)
-          </div>
-        </div>
+        <div id="ytPlayerContainer" class="w-full h-full"></div>
+
+        <!-- 1. 상단 띠 보호막: 상단 영상 제목·채널 아이콘·공유 버튼 클릭만 차단 -->
+        <div onclick="togglePlayPause()"
+             class="absolute top-0 left-0 right-0 h-14 z-30 cursor-pointer bg-transparent"></div>
+
+        <!-- 2. 하단 로고 보호막: 좌측/중앙 하단 YouTube 로고 영역만 차단 (우측 끝 '광고 건너뛰기' 구역은 오픈) -->
+        <div onclick="togglePlayPause()"
+             class="absolute bottom-0 left-0 w-[64%] h-14 z-30 cursor-pointer bg-transparent"></div>
       </div>
 
+      <!-- 아이 전용 커스텀 컨트롤 바 -->
       <div class="px-3 py-2.5 bg-[#123325] border-t border-emerald-800/80 space-y-2">
         <div class="flex items-center gap-2 text-xs font-bold text-emerald-200">
           <span id="currentTimeLabel" class="w-11 text-right font-mono">00:00</span>
@@ -140,16 +137,19 @@
           <span id="durationTimeLabel" class="w-11 font-mono">00:00</span>
         </div>
 
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-1.5">
           <div class="flex items-center gap-1.5">
-            <button onclick="skipSeconds(-10)" class="bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl">
+            <button onclick="skipSeconds(-10)" class="bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold px-2.5 sm:px-3 py-2 rounded-xl">
               ⏪ 10초
             </button>
-            <button id="playPauseBtn" onclick="togglePlayPause()" class="bg-lime-400 hover:bg-lime-300 active:scale-95 text-emerald-950 text-xs sm:text-sm font-extrabold px-4 py-2 rounded-xl min-w-[96px]">
+            <button id="playPauseBtn" onclick="togglePlayPause()" class="bg-lime-400 hover:bg-lime-300 active:scale-95 text-emerald-950 text-xs sm:text-sm font-extrabold px-3.5 sm:px-4 py-2 rounded-xl min-w-[88px]">
               ⏸ 일시정지
             </button>
-            <button onclick="skipSeconds(10)" class="bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold px-3 py-2 rounded-xl">
+            <button onclick="skipSeconds(10)" class="bg-emerald-800 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-extrabold px-2.5 sm:px-3 py-2 rounded-xl">
               10초 ⏩
+            </button>
+            <button onclick="skipAdReload()" class="bg-amber-400 hover:bg-amber-300 active:scale-95 text-emerald-950 text-xs sm:text-sm font-extrabold px-2.5 sm:px-3 py-2 rounded-xl shadow">
+              광고 스킵 ⏭
             </button>
           </div>
 
@@ -157,7 +157,7 @@
             <button id="muteBtn" onclick="toggleMute()" class="bg-emerald-900 border border-emerald-700 text-emerald-100 text-xs font-bold px-2.5 py-2 rounded-xl">
               🔊 소리
             </button>
-            <button onclick="toggleFavoriteCurrent()" id="modalFavBtn" class="bg-emerald-900 border border-emerald-700 text-xs sm:text-sm font-bold text-emerald-200 px-3 py-2 rounded-xl">
+            <button onclick="toggleFavoriteCurrent()" id="modalFavBtn" class="bg-emerald-900 border border-emerald-700 text-xs sm:text-sm font-bold text-emerald-200 px-2.5 py-2 rounded-xl">
               ☆ 찜하기
             </button>
           </div>
@@ -165,7 +165,7 @@
       </div>
 
       <div class="px-3 py-1.5 bg-[#0b1f17] flex items-center justify-between text-[11px] text-emerald-400">
-        <span id="resumeStatusText">🔒 에그박사 전용관 · 유튜브 로고 터치 차단 및 이어보기 적용됨</span>
+        <span id="resumeStatusText">🔒 로고·제목 이동 차단 · 광고가 길면 [광고 스킵 ⏭] 또는 화면 우측 하단을 누르세요.</span>
       </div>
     </div>
   </div>
@@ -195,7 +195,6 @@
   <script>
     const EGG_CHANNEL_ID = 'UCyhmwp12LECf7lvw7vddVPA';
 
-    // 100% 실제 에그박사 공식 유튜브 채널(@eggbugs) 검증된 동영상 ID만 수록
     const INITIAL_PLAYLISTS = [
       {
         id: 'latest_rss',
@@ -262,11 +261,11 @@
     let gridCols = 3;
 
     let ytPlayer = null;
+    let isPlayerReady = false;
     let currentVideo = null;
     let progressTimer = null;
     let isSeeking = false;
 
-    // 에그박사 공식 채널(@eggbugs) RSS에서 최신 실제 영상 15개 자동 동기화
     async function syncRealEggbugsVideos() {
       try {
         const rssUrl = `https://www.youtube.com/feeds/videos.xml?channel_id=${EGG_CHANNEL_ID}`;
@@ -519,24 +518,23 @@
       document.getElementById('modalTitle').textContent = currentVideo.title;
       document.getElementById('modalBadge').textContent = badgeLabel;
       document.getElementById('playerModal').classList.remove('hidden');
-      document.getElementById('centerPauseOverlay').classList.add('hidden');
       document.getElementById('playPauseBtn').textContent = '⏸ 일시정지';
       updateFavBtnUI();
 
       const savedSec = forceStartZero ? 0 : Math.floor(watchProgress[videoId]?.time || 0);
       document.getElementById('resumeStatusText').textContent =
         savedSec > 5
-          ? `🔒 에그박사 전용관 · 이전에 보던 ${formatTime(savedSec)}부터 이어서 재생합니다.`
-          : `🔒 에그박사 전용관 · 유튜브 로고 터치 차단 및 이어보기 적용됨`;
+          ? `🔒 로고·제목 이동 차단 · 이전에 보던 ${formatTime(savedSec)}부터 이어서 재생합니다.`
+          : `🔒 로고·제목 이동 차단 · 광고가 길면 [광고 스킵 ⏭] 또는 화면 우측 하단을 누르세요.`;
 
-      if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+      if (ytPlayer && isPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
         ytPlayer.loadVideoById({ videoId: videoId, startSeconds: savedSec });
       } else if (window.YT && window.YT.Player) {
         ytPlayer = new YT.Player('ytPlayerContainer', {
           videoId: videoId,
           playerVars: {
             autoplay: 1,
-            controls: 0,
+            controls: 1,
             disablekb: 1,
             fs: 0,
             iv_load_policy: 3,
@@ -545,18 +543,33 @@
             playsinline: 1,
             start: savedSec
           },
-          events: { onStateChange: onPlayerStateChange }
+          events: {
+            onReady: function(e) {
+              isPlayerReady = true;
+              e.target.playVideo();
+            },
+            onStateChange: onPlayerStateChange
+          }
         });
+      }
+    }
+
+    // 광고가 나올 때 현재 시청 위치에서 플레이어를 즉시 리로드해 광고를 건너뛰는 보조 기능
+    function skipAdReload() {
+      if (!currentVideo) return;
+      const cur = (ytPlayer && isPlayerReady && typeof ytPlayer.getCurrentTime === 'function')
+        ? Math.floor(ytPlayer.getCurrentTime() || 0)
+        : Math.floor(watchProgress[currentVideo.id]?.time || 0);
+      if (ytPlayer && isPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
+        ytPlayer.loadVideoById({ videoId: currentVideo.id, startSeconds: cur });
       }
     }
 
     function onPlayerStateChange(event) {
       if (event.data === YT.PlayerState.PLAYING) {
-        document.getElementById('centerPauseOverlay').classList.add('hidden');
         document.getElementById('playPauseBtn').textContent = '⏸ 일시정지';
         startProgressLoop();
       } else if (event.data === YT.PlayerState.PAUSED) {
-        document.getElementById('centerPauseOverlay').classList.remove('hidden');
         document.getElementById('playPauseBtn').textContent = '▶ 계속재생';
         saveCurrentTimestamp();
         stopProgressLoop();
@@ -571,20 +584,26 @@
     }
 
     function togglePlayPause() {
-      if (!ytPlayer || typeof ytPlayer.getPlayerState !== 'function') return;
-      if (ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) ytPlayer.pauseVideo();
-      else ytPlayer.playVideo();
+      if (!ytPlayer || !isPlayerReady || typeof ytPlayer.getPlayerState !== 'function') return;
+      const state = ytPlayer.getPlayerState();
+      if (state === YT.PlayerState.PLAYING) {
+        ytPlayer.pauseVideo();
+        document.getElementById('playPauseBtn').textContent = '▶ 계속재생';
+      } else {
+        ytPlayer.playVideo();
+        document.getElementById('playPauseBtn').textContent = '⏸ 일시정지';
+      }
     }
 
     function skipSeconds(delta) {
-      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function') return;
+      if (!ytPlayer || !isPlayerReady || typeof ytPlayer.getCurrentTime !== 'function') return;
       const dur = ytPlayer.getDuration() || 0;
       ytPlayer.seekTo(Math.max(0, Math.min(dur, ytPlayer.getCurrentTime() + delta)), true);
       updatePlayerUI();
     }
 
     function onSeekInput(percent) {
-      if (!ytPlayer || typeof ytPlayer.getDuration !== 'function') return;
+      if (!ytPlayer || !isPlayerReady || typeof ytPlayer.getDuration !== 'function') return;
       isSeeking = true;
       const dur = ytPlayer.getDuration() || 0;
       const targetSec = (Number(percent) / 100) * dur;
@@ -594,7 +613,7 @@
     }
 
     function toggleMute() {
-      if (!ytPlayer || typeof ytPlayer.isMuted !== 'function') return;
+      if (!ytPlayer || !isPlayerReady || typeof ytPlayer.isMuted !== 'function') return;
       const btn = document.getElementById('muteBtn');
       if (ytPlayer.isMuted()) { ytPlayer.unMute(); btn.textContent = '🔊 소리'; }
       else { ytPlayer.mute(); btn.textContent = '🔇 음소거'; }
@@ -613,7 +632,7 @@
     }
 
     function updatePlayerUI() {
-      if (!ytPlayer || typeof ytPlayer.getCurrentTime !== 'function' || isSeeking) return;
+      if (!ytPlayer || !isPlayerReady || typeof ytPlayer.getCurrentTime !== 'function' || isSeeking) return;
       const cur = ytPlayer.getCurrentTime() || 0;
       const dur = ytPlayer.getDuration() || 0;
       document.getElementById('currentTimeLabel').textContent = formatTime(cur);
@@ -622,7 +641,7 @@
     }
 
     function saveCurrentTimestamp() {
-      if (!ytPlayer || !currentVideo || typeof ytPlayer.getCurrentTime !== 'function') return;
+      if (!ytPlayer || !isPlayerReady || !currentVideo || typeof ytPlayer.getCurrentTime !== 'function') return;
       const cur = ytPlayer.getCurrentTime();
       const dur = ytPlayer.getDuration() || 600;
       if (cur > 3) {
@@ -648,7 +667,7 @@
     function closePlayerModal() {
       saveCurrentTimestamp();
       stopProgressLoop();
-      if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+      if (ytPlayer && isPlayerReady && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
       document.getElementById('playerModal').classList.add('hidden');
       renderQuickTabs();
       renderMainGrid();
@@ -687,8 +706,8 @@
       const isFav = currentVideo && favorites.includes(currentVideo.id);
       btn.textContent = isFav ? '⭐ 찜 완료' : '☆ 찜하기';
       btn.className = isFav
-        ? 'bg-emerald-900 border border-lime-400 text-xs sm:text-sm font-bold text-lime-400 px-3 py-2 rounded-xl'
-        : 'bg-emerald-900 border border-emerald-700 text-xs sm:text-sm font-bold text-emerald-200 px-3 py-2 rounded-xl';
+        ? 'bg-emerald-900 border border-lime-400 text-xs sm:text-sm font-bold text-lime-400 px-2.5 py-2 rounded-xl'
+        : 'bg-emerald-900 border border-emerald-700 text-xs sm:text-sm font-bold text-emerald-200 px-2.5 py-2 rounded-xl';
     }
 
     function openAddVideoModal() {
