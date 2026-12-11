@@ -116,17 +116,29 @@
         </div>
       </div>
 
-      <!-- 16:9 유튜브 플레이어: 중앙 재생/일시정지 및 우측 하단 '광고 건너뛰기' 구역은 터치 허용 -->
+      <!-- 16:9 유튜브 플레이어: 사방 분할 보호막으로 YouTube 로고·제목·추천영상을 모두 덮고, 오직 '광고 건너뛰기' 창문만 오픈 -->
       <div class="relative w-full aspect-video bg-black overflow-hidden">
         <div id="ytPlayerContainer" class="w-full h-full"></div>
 
-        <!-- 1. 상단 띠 보호막: 상단 영상 제목·채널 아이콘·공유 버튼 클릭만 차단 -->
+        <!-- 1. 상단 전체 보호막 (광고 건너뛰기 창문 위쪽 전부 차단: 제목·채널·공유·중앙 일시정지) -->
         <div onclick="togglePlayPause()"
-             class="absolute top-0 left-0 right-0 h-14 z-30 cursor-pointer bg-transparent"></div>
+             oncontextmenu="return false;"
+             style="position:absolute; top:0; left:0; right:0; bottom:112px; z-index:30;"
+             class="cursor-pointer bg-transparent"></div>
 
-        <!-- 2. 하단 로고 보호막: 좌측/중앙 하단 YouTube 로고 영역만 차단 (우측 끝 '광고 건너뛰기' 구역은 오픈) -->
+        <!-- 2. 하단 맨 아랫줄 전체 보호막 (높이 48px: 우측 하단 YouTube 로고·동영상 더보기·설정 버튼 100% 차단) -->
         <div onclick="togglePlayPause()"
-             class="absolute bottom-0 left-0 w-[64%] h-14 z-30 cursor-pointer bg-transparent"></div>
+             oncontextmenu="return false;"
+             style="position:absolute; bottom:0; left:0; right:0; height:48px; z-index:30;"
+             class="cursor-pointer bg-transparent"></div>
+
+        <!-- 3. 중간 좌측 보호막 (광고 건너뛰기 창문 왼쪽 전부 차단) -->
+        <div onclick="togglePlayPause()"
+             oncontextmenu="return false;"
+             style="position:absolute; bottom:48px; left:0; right:175px; height:64px; z-index:30;"
+             class="cursor-pointer bg-transparent"></div>
+
+        <!-- ※ 우측 하단 (bottom:48px~112px, width:175px) 구역만 비워두어 유튜브 '광고 건너뛰기' 버튼만 터치 가능 -->
       </div>
 
       <!-- 아이 전용 커스텀 컨트롤 바 -->
@@ -165,7 +177,7 @@
       </div>
 
       <div class="px-3 py-1.5 bg-[#0b1f17] flex items-center justify-between text-[11px] text-emerald-400">
-        <span id="resumeStatusText">🔒 로고·제목 이동 차단 · 광고가 길면 [광고 스킵 ⏭] 또는 화면 우측 하단을 누르세요.</span>
+        <span id="resumeStatusText">🔒 YouTube 로고·제목 이동 완전 차단 + 광고 건너뛰기만 터치 허용</span>
       </div>
     </div>
   </div>
@@ -524,8 +536,8 @@
       const savedSec = forceStartZero ? 0 : Math.floor(watchProgress[videoId]?.time || 0);
       document.getElementById('resumeStatusText').textContent =
         savedSec > 5
-          ? `🔒 로고·제목 이동 차단 · 이전에 보던 ${formatTime(savedSec)}부터 이어서 재생합니다.`
-          : `🔒 로고·제목 이동 차단 · 광고가 길면 [광고 스킵 ⏭] 또는 화면 우측 하단을 누르세요.`;
+          ? `🔒 YouTube 로고·제목 이동 완전 차단 · 이전에 보던 ${formatTime(savedSec)}부터 이어서 재생합니다.`
+          : `🔒 YouTube 로고·제목 이동 완전 차단 + 광고 건너뛰기만 터치 허용`;
 
       if (ytPlayer && isPlayerReady && typeof ytPlayer.loadVideoById === 'function') {
         ytPlayer.loadVideoById({ videoId: videoId, startSeconds: savedSec });
@@ -554,7 +566,6 @@
       }
     }
 
-    // 광고가 나올 때 현재 시청 위치에서 플레이어를 즉시 리로드해 광고를 건너뛰는 보조 기능
     function skipAdReload() {
       if (!currentVideo) return;
       const cur = (ytPlayer && isPlayerReady && typeof ytPlayer.getCurrentTime === 'function')
